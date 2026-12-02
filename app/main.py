@@ -39,9 +39,11 @@ def add_fault(f: FaultIn):
     try:
         seq = store.append(device, summary)
     except (OSError, ValueError) as e:
-        # 追加失败：元数据未提交，原窗口保持不变
+        # 追加未能确认提交：存储层已把日志/元数据收敛回原窗口，
+        # 原序号未占用（重启后亦然），值班员可直接重新提交，编号不变。
         return JSONResponse(status_code=500,
-                            content={"error": "追加失败，原窗口未变", "detail": str(e)})
+                            content={"error": "追加失败，原窗口与编号未变，请重新录入",
+                                     "detail": str(e)})
     return {"seq": seq}
 
 
